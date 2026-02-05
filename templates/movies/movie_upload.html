@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Upload Movie - MovieStream{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-upload"></i> Upload Movie
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Important:</strong> Only upload content you have the legal right to distribute. 
+                    This includes public domain movies, Creative Commons content, or your own original work.
+                </div>
+                
+                <form method="post" enctype="multipart/form-data" id="uploadForm">
+                    {% csrf_token %}
+                    
+                    <!-- Upload Method Selection -->
+                    <div class="mb-4">
+                        <label class="form-label"><strong>Upload Method:</strong></label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="upload_method" id="url_method" value="url" checked>
+                            <label class="btn btn-outline-primary" for="url_method">
+                                <i class="fas fa-link"></i> Use URL (Recommended)
+                            </label>
+                            
+                            <input type="radio" class="btn-check" name="upload_method" id="file_method" value="file">
+                            <label class="btn btn-outline-primary" for="file_method">
+                                <i class="fas fa-upload"></i> Upload File
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- URL Input Section -->
+                    <div id="url_section" class="mb-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fas fa-link"></i> Video URL</h5>
+                                <div class="mb-3">
+                                    {{ form.video_url }}
+                                    <small class="form-text text-muted">
+                                        Paste direct link to MP4/video file, YouTube, Vimeo, or other streaming URL
+                                    </small>
+                                </div>
+                                
+                                <h5 class="card-title"><i class="fas fa-image"></i> Thumbnail URL</h5>
+                                <div class="mb-3">
+                                    {{ form.thumbnail_url }}
+                                    <small class="form-text text-muted">
+                                        Paste direct link to thumbnail/poster image (JPG, PNG)
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- File Upload Section -->
+                    <div id="file_section" class="mb-4" style="display: none;">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fas fa-upload"></i> Upload Video File</h5>
+                                <div class="mb-3">
+                                    {{ form.video_file }}
+                                    <small class="form-text text-muted">
+                                        Upload video file (MP4 recommended, max 500MB)
+                                    </small>
+                                </div>
+                                
+                                <h5 class="card-title"><i class="fas fa-image"></i> Upload Thumbnail</h5>
+                                <div class="mb-3">
+                                    {{ form.thumbnail }}
+                                    <small class="form-text text-muted">
+                                        Upload thumbnail/poster image
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Other Fields -->
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">Title *</label>
+                        {{ form.title }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">Description *</label>
+                        {{ form.description }}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.director.id_for_label }}" class="form-label">Director</label>
+                            {{ form.director }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.release_year.id_for_label }}" class="form-label">Release Year *</label>
+                            {{ form.release_year }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.cast.id_for_label }}" class="form-label">Cast</label>
+                        {{ form.cast }}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.duration.id_for_label }}" class="form-label">Duration (minutes) *</label>
+                            {{ form.duration }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.categories.id_for_label }}" class="form-label">Categories *</label>
+                            {{ form.categories }}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check"></i> Submit Movie
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Tips -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-lightbulb"></i> Tips for Uploading
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li>Use MP4 format for best compatibility</li>
+                    <li>Recommended resolution: 720p or 1080p</li>
+                    <li>Thumbnail should be JPG or PNG format</li>
+                    <li>Ensure audio is properly synced</li>
+                    <li>Add detailed description and metadata for better discoverability</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Legal Content Sources -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-balance-scale"></i> Where to Find Legal Content
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li><strong>Archive.org</strong> - Public domain films</li>
+                    <li><strong>Creative Commons</strong> - CC-licensed content</li>
+                    <li><strong>Public Domain Torrents</strong> - Classic films</li>
+                    <li><strong>Your Own Content</strong> - Original productions</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #uploadForm input[type="url"],
+    #uploadForm input[type="text"],
+    #uploadForm input[type="number"],
+    #uploadForm textarea,
+    #uploadForm select {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+    }
+    
+    #uploadForm textarea {
+        resize: vertical;
+    }
+    
+    #uploadForm select[multiple] {
+        height: 150px;
+    }
+</style>
+
+<script>
+    // Toggle between URL and File upload
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlMethod = document.getElementById('url_method');
+        const fileMethod = document.getElementById('file_method');
+        const urlSection = document.getElementById('url_section');
+        const fileSection = document.getElementById('file_section');
+        
+        urlMethod.addEventListener('change', function() {
+            if (this.checked) {
+                urlSection.style.display = 'block';
+                fileSection.style.display = 'none';
+            }
+        });
+        
+        fileMethod.addEventListener('change', function() {
+            if (this.checked) {
+                urlSection.style.display = 'none';
+                fileSection.style.display = 'block';
+            }
+        });
+    });
+</script>
+{% endblock %}

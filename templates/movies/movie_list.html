@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Movies - MovieStream{% endblock %}
+
+{% block content %}
+<div class="movies-list">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-film"></i> Browse Movies</h1>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'movie_upload' %}" class="btn btn-primary">
+            <i class="fas fa-upload"></i> Upload Movie
+        </a>
+        {% endif %}
+    </div>
+    
+    <!-- Filter Tabs -->
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+            <a class="nav-link {% if not current_category %}active{% endif %}" href="{% url 'movie_list' %}">
+                All Movies
+            </a>
+        </li>
+    </ul>
+    
+    <!-- Movies Grid -->
+    <div class="row">
+        {% for movie in page_obj %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 movie-card">
+                <a href="{% url 'movie_detail' movie.slug %}">
+                    {% if movie.get_thumbnail_source %}
+                        <img src="{{ movie.get_thumbnail_source }}" class="card-img-top" alt="{{ movie.title }}" style="height: 350px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 350px;">
+                            <i class="fas fa-film fa-4x text-white"></i>
+                        </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{% url 'movie_detail' movie.slug %}" class="text-decoration-none text-dark">
+                            {{ movie.title|truncatewords:5 }}
+                        </a>
+                    </h5>
+                    <p class="card-text small text-muted">
+                        {{ movie.release_year }} • {{ movie.duration }} min
+                    </p>
+                    <p class="card-text">
+                        <small>
+                            <i class="fas fa-eye"></i> {{ movie.views }} views
+                        </small>
+                    </p>
+                    {% if movie.is_premium %}
+                        <span class="badge bg-warning text-dark">
+                            <i class="fas fa-crown"></i> Premium
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle"></i> No movies found. Try adjusting your search or filters.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">
+                        First
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">
+                        Previous
+                    </a>
+                </li>
+            {% endif %}
+            
+            <li class="page-item active">
+                <span class="page-link">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+            </li>
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">
+                        Next
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">
+                        Last
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

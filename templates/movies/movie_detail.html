@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - MovieStream{% endblock %}
+
+{% block content %}
+<div class="movie-detail">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'movie_list' %}">Movies</a></li>
+            <li class="breadcrumb-item active">{{ movie.title }}</li>
+        </ol>
+    </nav>
+    
+    <!-- Video Player Section -->
+    <div class="card mb-4">
+        <div class="card-body p-0">
+            {% if can_watch %}
+                <div class="video-player-wrapper" style="background: #000;">
+                    {% if movie.get_video_source %}
+                        {% if 'youtube.com' in movie.get_video_source or 'youtu.be' in movie.get_video_source %}
+                            <!-- YouTube Embed -->
+                            <div class="ratio ratio-16x9">
+                                <iframe src="{{ movie.get_video_source }}" allowfullscreen></iframe>
+                            </div>
+                        {% elif 'vimeo.com' in movie.get_video_source %}
+                            <!-- Vimeo Embed -->
+                            <div class="ratio ratio-16x9">
+                                <iframe src="{{ movie.get_video_source }}" allowfullscreen></iframe>
+                            </div>
+                        {% else %}
+                            <!-- Direct video file -->
+                            <video controls style="width: 100%; max-height: 500px;">
+                                <source src="{{ movie.get_video_source }}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-danger m-3">Video source not available.</div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="premium-lock text-center py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="fas fa-lock fa-4x text-white mb-3"></i>
+                    <h3 class="text-white">Premium Content</h3>
+                    <p class="text-white">This movie requires a premium subscription to watch.</p>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'profile' %}" class="btn btn-warning btn-lg">
+                            <i class="fas fa-crown"></i> Upgrade to Premium
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-warning btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Login to Watch
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- AdSense In-Content Ad -->
+    <div class="ad-placeholder text-center mb-4" style="background: #f0f0f0; padding: 20px; border: 1px dashed #ccc;">
+        <p class="text-muted mb-0">In-Content Ad Space (Responsive)</p>
+        <small class="text-muted">Google AdSense</small>
+    </div>
+    
+    <!-- Movie Info -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            {% if movie.get_thumbnail_source %}
+                <img src="{{ movie.get_thumbnail_source }}" class="img-fluid rounded" alt="{{ movie.title }}">
+            {% else %}
+                <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <i class="fas fa-film fa-5x text-white"></i>
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-9">
+            <h1>{{ movie.title }}</h1>
+            
+            <!-- Movie Meta -->
+            <div class="movie-meta mb-3">
+                <span class="badge bg-primary">{{ movie.release_year }}</span>
+                <span class="badge bg-info">{{ movie.duration }} min</span>
+                <span class="badge bg-secondary">
+                    <i class="fas fa-eye"></i> {{ movie.views }} views
+                </span>
+                {% if movie.is_premium %}
+                    <span class="badge bg-warning text-dark">
+                        <i class="fas fa-crown"></i> Premium
+                    </span>
+                {% endif %}
+            </div>
+            
+            <!-- Rating -->
+            <div class="mb-3">
+                <strong>Rating:</strong>
+                {% for i in "12345" %}
+                    {% if forloop.counter <= average_rating %}
+                        <i class="fas fa-star text-warning"></i>
+                    {% else %}
+                        <i class="far fa-star text-warning"></i>
+                    {% endif %}
+                {% endfor %}
+                <span>({{ average_rating }}/5)</span>
+            </div>
+            
+            <!-- Categories -->
+            <div class="mb-3">
+                <strong>Categories:</strong>
+                {% for category in movie.categories.all %}
+                    <a href="{% url 'movie_list' %}?category={{ category.slug }}" 
+                       class="badge bg-secondary text-decoration-none">
+                        {{ category.name }}
+                    </a>
+                {% endfor %}
+            </div>
+            
+            <!-- Director & Cast -->
+            {% if movie.director %}
+                <p><strong>Director:</strong> {{ movie.director }}</p>
+            {% endif %}
+            {% if movie.cast %}
+                <p><strong>Cast:</strong> {{ movie.cast }}</p>
+            {% endif %}
+            
+            <!-- Action Buttons -->
+            <div class="btn-group mb-3" role="group">
+                {% if user.is_authenticated %}
+                    <form action="{% url 'toggle_watchlist' movie.slug %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-{% if in_watchlist %}danger{% else %}outline-danger{% endif %}">
+                            <i class="fas fa-heart"></i>
+                            {% if in_watchlist %}Remove from{% else %}Add to{% endif %} Watchlist
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-danger">
+                        <i class="fas fa-heart"></i> Add to Watchlist
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- Description -->
+            <h4>Description</h4>
+            <p>{{ movie.description }}</p>
+        </div>
+    </div>
+    
+    <!-- Rating Section -->
+    {% if user.is_authenticated %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-star"></i> Rate This Movie</h5>
+        </div>
+        <div class="card-body">
+            <form action="{% url 'add_rating' movie.slug %}" method="post">
+                {% csrf_token %}
+                <div class="rating-input">
+                    {% for i in "12345" %}
+                        <input type="radio" name="rating" value="{{ forloop.counter }}" 
+                               id="star{{ forloop.counter }}"
+                               {% if user_rating and user_rating.rating == forloop.counter %}checked{% endif %}>
+                        <label for="star{{ forloop.counter }}">
+                            <i class="fas fa-star"></i> {{ forloop.counter }}
+                        </label>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-primary mt-2">Submit Rating</button>
+            </form>
+            {% if user_rating %}
+                <p class="mt-2 text-muted">Your current rating: {{ user_rating.rating }}/5</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Reviews Section -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-comments"></i> Reviews</h5>
+            {% if user.is_authenticated %}
+                <a href="{% url 'add_review' movie.slug %}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Write Review
+                </a>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            {% if reviews %}
+                {% for review in reviews %}
+                <div class="review mb-3 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between">
+                        <h6>{{ review.title }}</h6>
+                        <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                    </div>
+                    <p class="mb-1"><strong>{{ review.user.username }}</strong></p>
+                    <p>{{ review.content }}</p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No reviews yet. Be the first to review!</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Similar Movies -->
+    {% if similar_movies %}
+    <section class="mb-4">
+        <h4 class="mb-3"><i class="fas fa-film"></i> Similar Movies</h4>
+        <div class="row">
+            {% for similar in similar_movies %}
+            <div class="col-md-2 mb-3">
+                <div class="card h-100">
+                    <a href="{% url 'movie_detail' similar.slug %}">
+                        {% if similar.get_thumbnail_source %}
+                            <img src="{{ similar.get_thumbnail_source }}" class="card-img-top" alt="{{ similar.title }}">
+                        {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 150px;">
+                                <i class="fas fa-film fa-2x text-white"></i>
+                            </div>
+                        {% endif %}
+                    </a>
+                    <div class="card-body p-2">
+                        <small>
+                            <a href="{% url 'movie_detail' similar.slug %}" class="text-decoration-none text-dark">
+                                {{ similar.title }}
+                            </a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.rating-input input[type="radio"] {
+    display: none;
+}
+.rating-input label {
+    cursor: pointer;
+    padding: 5px;
+    font-size: 1.2em;
+}
+.rating-input input[type="radio"]:checked ~ label {
+    color: #ffc107;
+}
+</style>
+{% endblock %}

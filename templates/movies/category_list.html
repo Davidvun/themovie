@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories - MovieStream{% endblock %}
+
+{% block content %}
+<div class="categories-page">
+    <h1 class="mb-4">
+        <i class="fas fa-th"></i> Browse by Category
+    </h1>
+    
+    <div class="row">
+        {% for category in categories %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h4 class="card-title">
+                        <i class="fas fa-folder"></i> {{ category.name }}
+                    </h4>
+                    {% if category.description %}
+                        <p class="card-text">{{ category.description }}</p>
+                    {% endif %}
+                    <a href="{% url 'movie_list' %}?category={{ category.slug }}" class="btn btn-primary">
+                        Browse Movies <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No categories available yet.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

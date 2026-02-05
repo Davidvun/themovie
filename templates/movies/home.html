@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}MovieStream - Watch Free Movies Online{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+    <h1 class="display-4">Welcome to MovieStream</h1>
+    <p class="lead">Watch thousands of free movies online. Public domain classics and Creative Commons content.</p>
+    <hr class="my-4 bg-white">
+    <p>Start browsing our collection or upload your own content.</p>
+    <a class="btn btn-light btn-lg" href="{% url 'movie_list' %}" role="button">
+        <i class="fas fa-play"></i> Browse Movies
+    </a>
+</div>
+
+<!-- Featured Movies -->
+{% if featured_movies %}
+<section class="mb-5">
+    <h2 class="mb-4">
+        <i class="fas fa-star text-warning"></i> Featured Movies
+    </h2>
+    <div class="row">
+        {% for movie in featured_movies %}
+        <div class="col-md-4 col-lg-2 mb-4">
+            <div class="card h-100 movie-card">
+                <a href="{% url 'movie_detail' movie.slug %}">
+                    {% if movie.get_thumbnail_source %}
+                        <img src="{{ movie.get_thumbnail_source }}" class="card-img-top" alt="{{ movie.title }}">
+                    {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-film fa-3x text-white"></i>
+                        </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <a href="{% url 'movie_detail' movie.slug %}" class="text-decoration-none text-dark">
+                            {{ movie.title }}
+                        </a>
+                    </h6>
+                    <p class="card-text small text-muted">
+                        {{ movie.release_year }} • {{ movie.duration }} min
+                    </p>
+                    {% if movie.is_premium %}
+                        <span class="badge bg-warning text-dark">
+                            <i class="fas fa-crown"></i> Premium
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Recent Movies -->
+<section class="mb-5">
+    <h2 class="mb-4">
+        <i class="fas fa-clock"></i> Recently Added
+    </h2>
+    <div class="row">
+        {% for movie in recent_movies %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 movie-card">
+                <a href="{% url 'movie_detail' movie.slug %}">
+                    {% if movie.get_thumbnail_source %}
+                        <img src="{{ movie.get_thumbnail_source }}" class="card-img-top" alt="{{ movie.title }}">
+                    {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <i class="fas fa-film fa-4x text-white"></i>
+                        </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{% url 'movie_detail' movie.slug %}" class="text-decoration-none text-dark">
+                            {{ movie.title }}
+                        </a>
+                    </h5>
+                    <p class="card-text text-muted">
+                        <small>{{ movie.release_year }} • {{ movie.duration }} min</small>
+                    </p>
+                    <p class="card-text">
+                        <small>
+                            <i class="fas fa-eye"></i> {{ movie.views }} views
+                        </small>
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> No movies available yet. Be the first to upload!
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="text-center mt-4">
+        <a href="{% url 'movie_list' %}" class="btn btn-primary btn-lg">
+            View All Movies <i class="fas fa-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<!-- Categories -->
+{% if categories %}
+<section class="mb-5">
+    <h2 class="mb-4">
+        <i class="fas fa-th"></i> Browse by Category
+    </h2>
+    <div class="row">
+        {% for category in categories %}
+        <div class="col-md-3 mb-3">
+            <a href="{% url 'movie_list' %}?category={{ category.slug }}" 
+               class="btn btn-outline-primary btn-block w-100">
+                {{ category.name }}
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Info Section -->
+<section class="bg-light p-4 rounded mb-4">
+    <div class="row">
+        <div class="col-md-4 text-center mb-3">
+            <i class="fas fa-download fa-3x text-primary mb-3"></i>
+            <h4>Free Content</h4>
+            <p>All movies are public domain or Creative Commons licensed.</p>
+        </div>
+        <div class="col-md-4 text-center mb-3">
+            <i class="fas fa-hd fa-3x text-primary mb-3"></i>
+            <h4>High Quality</h4>
+            <p>Watch in HD quality with our advanced video player.</p>
+        </div>
+        <div class="col-md-4 text-center mb-3">
+            <i class="fas fa-mobile-alt fa-3x text-primary mb-3"></i>
+            <h4>Any Device</h4>
+            <p>Stream on any device - phone, tablet, or computer.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

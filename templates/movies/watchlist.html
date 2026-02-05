@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}My Watchlist - MovieStream{% endblock %}
+
+{% block content %}
+<div class="watchlist-page">
+    <h1 class="mb-4">
+        <i class="fas fa-heart text-danger"></i> My Watchlist
+    </h1>
+    
+    {% if watchlist_items %}
+    <div class="row">
+        {% for item in watchlist_items %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100">
+                <a href="{% url 'movie_detail' item.movie.slug %}">
+                    {% if item.movie.get_thumbnail_source %}
+                        <img src="{{ item.movie.get_thumbnail_source }}" class="card-img-top" alt="{{ item.movie.title }}" style="height: 350px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 350px;">
+                            <i class="fas fa-film fa-4x text-white"></i>
+                        </div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{% url 'movie_detail' item.movie.slug %}" class="text-decoration-none text-dark">
+                            {{ item.movie.title }}
+                        </a>
+                    </h5>
+                    <p class="card-text small text-muted">
+                        {{ item.movie.release_year }} • {{ item.movie.duration }} min
+                    </p>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            Added {{ item.added_at|date:"M d, Y" }}
+                        </small>
+                    </p>
+                    <form action="{% url 'toggle_watchlist' item.movie.slug %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger w-100">
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center">
+        <i class="fas fa-info-circle fa-3x mb-3"></i>
+        <h4>Your watchlist is empty</h4>
+        <p>Start adding movies you want to watch later!</p>
+        <a href="{% url 'movie_list' %}" class="btn btn-primary">
+            <i class="fas fa-search"></i> Browse Movies
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
